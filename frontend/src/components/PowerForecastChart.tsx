@@ -4,7 +4,12 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { HourlyForecastPoint } from "@/types/solar";
 
-export function PowerForecastChart({ data }: { data: HourlyForecastPoint[] }) {
+interface Props {
+  data: HourlyForecastPoint[];
+  csvOverride?: { hour: string; actual_kw: number }[] | null;
+}
+
+export function PowerForecastChart({ data, csvOverride }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
 
@@ -31,6 +36,70 @@ export function PowerForecastChart({ data }: { data: HourlyForecastPoint[] }) {
     const upper = data.map((d) => +d.upper_ci_kw.toFixed(2));
     const bandSpread = data.map((_, i) => +(upper[i] - lower[i]).toFixed(2));
 
+    // CSV 实测曲线：按小时对齐，缺失填 null
+    const csvSeries = csvOverride
+      ? hours.map((h) => {
+          const found = csvOverride.find((r) => r.hour === h);
+          return found ? +found.actual_kw.toFixed(2) : null;
+        })
+      : null;
+
+    const series: Record<string, unknown>[] = [
+      {
+        name: "lower",
+        type: "line",
+        data: lower,
+        stack: "ci-band",
+        symbol: "none",
+        lineStyle: { opacity: 0 },
+        areaStyle: { opacity: 0 },
+        tooltip: { show: false },
+        z: 1,
+      },
+      {
+        name: "90% 置信区间",
+        type: "line",
+        data: bandSpread,
+        stack: "ci-band",
+        symbol: "none",
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: "rgba(56,189,248,0.20)" },
+        z: 1,
+      },
+      {
+        name: "理想无损功率",
+        type: "line",
+        data: ideal,
+        symbol: "none",
+        lineStyle: { color: "#38BDF8", type: "dashed", width: 1.5 },
+        z: 2,
+      },
+      {
+        name: "当前预测功率",
+        type: "line",
+        data: actual,
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 4,
+        lineStyle: { color: "#38BDF8", width: 2.5 },
+        areaStyle: { color: "rgba(56,189,248,0.10)" },
+        z: 3,
+      },
+    ];
+
+    if (csvSeries) {
+      series.push({
+        name: "CSV 实测曲线",
+        type: "line",
+        data: csvSeries,
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 5,
+        lineStyle: { color: "#A855F7", width: 2.5 },
+        z: 4,
+      });
+    }
+
     chart.setOption({
       backgroundColor: "transparent",
       title: {
@@ -47,7 +116,9 @@ export function PowerForecastChart({ data }: { data: HourlyForecastPoint[] }) {
       },
       legend: {
         textStyle: { color: "#94a3b8", fontSize: 11 },
-        data: ["理想无损功率", "当前预测功率", "90% 置信区间"],
+        data: csvSeries
+          ? ["理想无损功率", "当前预测功率", "90% 置信区间", "CSV 实测曲线"]
+          : ["理想无损功率", "当前预测功率", "90% 置信区间"],
         right: 10,
         top: 4,
       },
@@ -65,50 +136,9 @@ export function PowerForecastChart({ data }: { data: HourlyForecastPoint[] }) {
         axisLabel: { color: "#94a3b8", fontSize: 10 },
         splitLine: { lineStyle: { color: "rgba(56,189,248,0.08)" } },
       },
-      series: [
-        {
-          name: "lower",
-          type: "line",
-          data: lower,
-          stack: "ci-band",
-          symbol: "none",
-          lineStyle: { opacity: 0 },
-          areaStyle: { opacity: 0 },
-          tooltip: { show: false },
-          z: 1,
-        },
-        {
-          name: "90% 置信区间",
-          type: "line",
-          data: bandSpread,
-          stack: "ci-band",
-          symbol: "none",
-          lineStyle: { opacity: 0 },
-          areaStyle: { color: "rgba(56,189,248,0.20)" },
-          z: 1,
-        },
-        {
-          name: "理想无损功率",
-          type: "line",
-          data: ideal,
-          symbol: "none",
-          lineStyle: { color: "#38BDF8", type: "dashed", width: 1.5 },
-          z: 2,
-        },
-        {
-          name: "当前预测功率",
-          type: "line",
-          data: actual,
-          smooth: true,
-          symbol: "circle",
-          symbolSize: 4,
-          lineStyle: { color: "#38BDF8", width: 2.5 },
-          areaStyle: { color: "rgba(56,189,248,0.10)" },
-          z: 3,
-        },
-      ],
+      series,
     });
-  }, [data]);
+  }, [data, csvOverride]);
 
   return <div ref={ref} className="h-[260px] w-full" />;
 }

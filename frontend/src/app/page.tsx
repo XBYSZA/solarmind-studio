@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Hexagon, History } from "lucide-react";
+import { Hexagon, History, UploadCloud } from "lucide-react";
 import { fetchSnapshot, postSimulate } from "@/lib/api";
 import { KpiStrip } from "@/components/KpiStrip";
 import { PowerForecastChart } from "@/components/PowerForecastChart";
 import { WhatIfSandbox } from "@/components/WhatIfSandbox";
 import { AgentWorkflowPanel } from "@/components/AgentWorkflowPanel";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
+import { MultimodalUploadModal } from "@/components/MultimodalUploadModal";
 import {
   DEFAULT_SIM_PARAMS,
+  type CsvUploadResult,
   type HealthResponse,
   type SimulationParams,
   type StationSnapshot,
@@ -60,6 +62,8 @@ export default function Home() {
   const [patrol, setPatrol] = useState(true);
   const [affectedIds, setAffectedIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [csvOverride, setCsvOverride] = useState<{ hour: string; actual_kw: number }[] | null>(null);
 
   const reload = useCallback(async (p: SimulationParams) => {
     try {
@@ -113,6 +117,13 @@ export default function Home() {
 
         <div className="flex items-center gap-3">
           <button
+            onClick={() => setUploadOpen(true)}
+            className="flex items-center gap-1.5 rounded-full border border-accent-ai/50 bg-accent-ai/10 px-3 py-1.5 text-xs text-accent-ai hover:bg-accent-ai/20"
+          >
+            <UploadCloud className="h-3.5 w-3.5" />
+            数据/图像导入
+          </button>
+          <button
             onClick={() => setHistoryOpen(true)}
             className="flex items-center gap-1.5 rounded-full border border-border-glow bg-bg-card px-3 py-1.5 text-xs text-slate-200 hover:border-accent-ai"
           >
@@ -156,7 +167,7 @@ export default function Home() {
 
       <section className="px-6 pb-3">
         <div className="glow-card p-2">
-          <PowerForecastChart data={snap?.forecast_24h ?? []} />
+          <PowerForecastChart data={snap?.forecast_24h ?? []} csvOverride={csvOverride} />
         </div>
       </section>
 
@@ -170,6 +181,17 @@ export default function Home() {
         onRestore={(p) => {
           setParams(p);
           reload(p);
+        }}
+      />
+      <MultimodalUploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onApplyImage={(p, _note) => {
+          setParams(p);
+          reload(p);
+        }}
+        onApplyCsv={(csv: CsvUploadResult) => {
+          setCsvOverride(csv.rows);
         }}
       />
     </main>

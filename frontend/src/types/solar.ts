@@ -109,3 +109,25 @@ export interface HistorySummary {
 export interface HistoryDetail extends HistorySummary {
   report_markdown: string;
 }
+
+export interface ImageDiagnosis {
+  estimated_dust_ratio: number;
+  hotspot_pixel_ratio: number;
+  hotspot_detected: boolean;
+  visual_summary: string;
+  suggested_params: SimulationParams;
+  filename?: string;
+}
+
+export interface CsvUploadResult {
+  rows: { hour: string; irradiance_wm2: number; actual_kw: number }[];
+  stats: {
+    peak_hour: string;
+    peak_actual_kw: number;
+    avg_irradiance_wm2: number;
+    ideal_peak_kw_estimate: number;
+    peak_deviation: number;
+    rows_count: number;
+  };
+  filename?: string;
+}

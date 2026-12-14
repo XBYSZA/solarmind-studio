@@ -1,7 +1,9 @@
 import type {
   AgentSseEvent,
+  CsvUploadResult,
   HistoryDetail,
   HistorySummary,
+  ImageDiagnosis,
   SimulationParams,
   StationSnapshot,
 } from "@/types/solar";
@@ -83,4 +85,34 @@ export async function fetchHistoryOne(runId: string): Promise<HistoryDetail> {
   });
   if (!res.ok) throw new Error(`GET /api/history/${runId} ${res.status}`);
   return (await res.json()) as HistoryDetail;
+}
+
+export async function uploadImage(file: File): Promise<ImageDiagnosis> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`${BASE}/api/upload/image`, { method: "POST", body: fd });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`上传失败 ${res.status}: ${detail}`);
+  }
+  return (await res.json()) as ImageDiagnosis;
+}
+
+export async function uploadCsv(file: File): Promise<CsvUploadResult> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`${BASE}/api/upload/csv`, { method: "POST", body: fd });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`CSV 解析失败 ${res.status}: ${detail}`);
+  }
+  return (await res.json()) as CsvUploadResult;
+}
+
+export function sampleCsvUrl(): string {
+  return `${BASE}/api/upload/sample-csv`;
+}
+
+export function sampleImageUrl(caseType: "dust" | "hotspot"): string {
+  return `${BASE}/api/upload/sample-image/${caseType}`;
 }
