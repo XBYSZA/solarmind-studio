@@ -1,10 +1,25 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.agents import router as agents_router
 from app.api.station import router as station_router
 from app.core.config import settings
+from app.db.database import init_db
 
-app = FastAPI(title="SolarMind Studio API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="SolarMind Studio API",
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -15,6 +30,7 @@ app.add_middleware(
 )
 
 app.include_router(station_router)
+app.include_router(agents_router)
 
 
 @app.get("/api/health")
