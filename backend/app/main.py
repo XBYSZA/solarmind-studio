@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.agents import router as agents_router
 from app.api.station import router as station_router
+from app.api.upload import router as upload_router
 from app.core.config import settings
 from app.db.database import init_db
 
@@ -31,6 +32,7 @@ app.add_middleware(
 
 app.include_router(station_router)
 app.include_router(agents_router)
+app.include_router(upload_router)
 
 
 @app.get("/api/health")
