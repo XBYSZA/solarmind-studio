@@ -8,7 +8,7 @@
 | 01 | Stage 1A+1B | `ee171a2` / `ce1b096` | Spec 驱动基建 + 前后端脚手架与健康检查 | `01-stage1-scaffold.md` |
 | 02 | Stage 2A+2B | `819d32a` / `cbf1489` | 光伏物理仿真引擎 + 3D 数字孪生 + ECharts + What-If 沙盘 | `02-stage2-physics-twin.md` |
 | 03 | Stage 3A+3B | `1596c2d` / `27e3cd1` | 4-Agent SSE 编排 + 双轨 LLM + SQLite 历史 + React Flow 看板 | `03-stage3-multiagent.md` |
-| 04 | Stage 4A+4B | `e74fe89` / 待填 | 多模态上传闭环（图像视觉诊断 + CSV 叠加） + 一键复现脚本 | `04-stage4-multimodal.md` |
+| 04 | Stage 4A+4B | `e74fe89` / `9608065` | 多模态上传闭环（图像视觉诊断 + CSV 叠加） + 启动脚本 | `04-stage4-multimodal.md` |
 | 05 | 预留 | — | 后续扩展（真实场站数据接入 / 运维工单导出 PDF 等） | `05-stage5-future.md` |
 
 ## 模板约定

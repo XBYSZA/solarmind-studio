@@ -80,7 +80,7 @@ export function WhatIfSandbox({ params, onChange }: Props) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-slate-100">
           <SlidersHorizontal className="h-4 w-4 text-accent-ai" />
-          What-If 赛博沙盘
+          What-If 参数推演
         </div>
         <div className="flex gap-2">
           {PRESETS.map((p) => (

@@ -141,7 +141,7 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
   }, [params, handleEvent]);
 
   return (
-    <div className="glow-card flex h-full flex-col gap-3 p-4">
+    <div className="glow-card flex h-[420px] flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-slate-100">多 Agent 协同工作流</div>
         <div className="font-mono text-[11px] text-slate-500">
@@ -196,7 +196,7 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
 
       <div
         ref={scrollRef}
-        className="flex-1 overflow-auto rounded-md border border-border-glow bg-bg-base/60 px-3 py-2 text-[11px]"
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-md border border-border-glow bg-bg-base/60 px-3 py-2 text-[11px]"
       >
         {thinking.length === 0 && !running && (
           <div className="py-6 text-center text-slate-600">

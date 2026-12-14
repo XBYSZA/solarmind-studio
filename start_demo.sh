@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SolarMind Studio - one-click startup for macOS / Linux (judge-friendly, zero config).
+# SolarMind Studio - startup script for macOS / Linux.
 #
 # Usage:
 #   bash ./start_demo.sh                 # normal start

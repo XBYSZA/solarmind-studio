@@ -123,13 +123,13 @@ export function MultimodalUploadModal({ open, onClose, onApplyImage, onApplyCsv 
                   onClick={() => loadSampleImage("dust")}
                   className="flex items-center gap-1 rounded-md border border-border-glow px-3 py-1.5 text-xs text-slate-200 hover:border-accent-ai"
                 >
-                  一键加载示例：沙尘积灰板
+                  加载示例：沙尘积灰板
                 </button>
                 <button
                   onClick={() => loadSampleImage("hotspot")}
                   className="flex items-center gap-1 rounded-md border border-border-glow px-3 py-1.5 text-xs text-slate-200 hover:border-accent-ai"
                 >
-                  一键加载示例：红外热斑板
+                  加载示例：红外热斑板
                 </button>
                 <input
                   ref={imgInputRef}

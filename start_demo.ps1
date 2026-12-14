@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  SolarMind Studio - one-click startup for Windows (judge-friendly, zero config).
+  SolarMind Studio - startup script for Windows.
 
 .DESCRIPTION
   Automatically:
