@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# env
+.env
+
+# database
+*.db
+*.sqlite
+*.sqlite3
+
+# uploads & logs (runtime artifacts)
+backend/data/uploads/
+vibe-logs/*.log
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
