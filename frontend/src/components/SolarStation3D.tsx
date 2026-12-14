@@ -24,9 +24,10 @@ interface Props {
   patrol: boolean;
   onTogglePatrol: () => void;
   onResetCamera: () => void;
+  affectedIds?: string[];
 }
 
-export function SolarStation3D({ panels, patrol, onTogglePatrol, onResetCamera }: Props) {
+export function SolarStation3D({ panels, patrol, onTogglePatrol, onResetCamera, affectedIds = [] }: Props) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -276,6 +277,7 @@ export function SolarStation3D({ panels, patrol, onTogglePatrol, onResetCamera }
 
   // sync panels state -> mesh color
   useEffect(() => {
+    const affected = new Set(affectedIds);
     panels.forEach((p) => {
       const mesh = panelMeshesRef.current.get(`${p.row}-${p.col}`);
       if (!mesh) return;
@@ -284,12 +286,15 @@ export function SolarStation3D({ panels, patrol, onTogglePatrol, onResetCamera }
       if (p.status === "hotspot") {
         mat.emissive.setHex(0xef4444);
         mat.emissiveIntensity = 0.5;
+      } else if (affected.has(p.id)) {
+        mat.emissive.setHex(0xf59e0b);
+        mat.emissiveIntensity = 0.35;
       } else {
         mat.emissive.setHex(0x000000);
         mat.emissiveIntensity = 0;
       }
     });
-  }, [panels]);
+  }, [panels, affectedIds]);
 
   // listen click from scene
   useEffect(() => {

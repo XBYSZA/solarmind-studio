@@ -77,3 +77,35 @@ export interface StationSnapshot {
   zone_summary: ZoneSummary[];
   timestamp: string;
 }
+
+export type AgentEventName =
+  | "agent_start"
+  | "tool_call"
+  | "agent_thinking"
+  | "agent_output"
+  | "workflow_complete"
+  | "error";
+
+export type AgentId = "diagnosis" | "forecast" | "dispatch" | "report";
+
+export interface AgentSseEvent {
+  event: AgentEventName;
+  agent_id: AgentId;
+  agent_name: string;
+  content: string;
+  payload: Record<string, unknown>;
+  timestamp: string;
+}
+
+export interface HistorySummary {
+  id: string;
+  created_at: string;
+  mode: "demo" | "live";
+  params: SimulationParams;
+  kpi: StationKPI;
+  summary: Record<string, { summary: string; output: Record<string, unknown> }>;
+}
+
+export interface HistoryDetail extends HistorySummary {
+  report_markdown: string;
+}

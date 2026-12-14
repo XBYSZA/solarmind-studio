@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Hexagon } from "lucide-react";
+import { Hexagon, History } from "lucide-react";
 import { fetchSnapshot, postSimulate } from "@/lib/api";
 import { KpiStrip } from "@/components/KpiStrip";
 import { PowerForecastChart } from "@/components/PowerForecastChart";
 import { WhatIfSandbox } from "@/components/WhatIfSandbox";
-import { AgentLane } from "@/components/AgentLane";
+import { AgentWorkflowPanel } from "@/components/AgentWorkflowPanel";
+import { HistoryDrawer } from "@/components/HistoryDrawer";
 import {
   DEFAULT_SIM_PARAMS,
   type HealthResponse,
@@ -57,13 +58,15 @@ export default function Home() {
   const [snap, setSnap] = useState<StationSnapshot | null>(null);
   const [params, setParams] = useState<SimulationParams>(DEFAULT_SIM_PARAMS);
   const [patrol, setPatrol] = useState(true);
+  const [affectedIds, setAffectedIds] = useState<string[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const reload = useCallback(async (p: SimulationParams) => {
     try {
       const next = await postSimulate(p);
       setSnap(next);
     } catch {
-      // swallow; badge already shows offline
+      /* offline */
     }
   }, []);
 
@@ -107,22 +110,32 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-full border border-border-glow bg-bg-card px-4 py-1.5 text-xs font-mono">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              status === "online"
-                ? "bg-emerald-400 shadow-[0_0_8px_#10b981]"
-                : "bg-red-500 shadow-[0_0_8px_#ef4444]"
-            }`}
-          />
-          <span className="tracking-wider text-slate-200">
-            {status === "online"
-              ? data?.mode === "live"
-                ? "LIVE MODE"
-                : "DEMO MODE"
-              : "OFFLINE · 请重启 uvicorn"}
-          </span>
-          {data && <span className="text-slate-500">v{data.version}</span>}
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setHistoryOpen(true)}
+            className="flex items-center gap-1.5 rounded-full border border-border-glow bg-bg-card px-3 py-1.5 text-xs text-slate-200 hover:border-accent-ai"
+          >
+            <History className="h-3.5 w-3.5 text-accent-ai" />
+            历史工单
+          </button>
+          <div className="flex items-center gap-3 rounded-full border border-border-glow bg-bg-card px-4 py-1.5 text-xs font-mono">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                status === "online"
+                  ? "bg-emerald-400 shadow-[0_0_8px_#10b981]"
+                  : "bg-red-500 shadow-[0_0_8px_#ef4444]"
+              }`}
+            />
+            <span className="tracking-wider text-slate-200">
+              {status === "online"
+                ? data?.mode === "live"
+                  ? "LIVE MODE"
+                  : "DEMO MODE"
+                : "OFFLINE · 请重启 uvicorn"}
+            </span>
+            {data && <span className="text-slate-500">v{data.version}</span>}
+          </div>
         </div>
       </header>
 
@@ -130,14 +143,15 @@ export default function Home() {
         <KpiStrip kpi={snap?.kpi ?? null} />
       </section>
 
-      <section className="grid grid-cols-1 gap-3 px-6 pb-3 xl:grid-cols-[1fr_320px]">
+      <section className="grid grid-cols-1 gap-3 px-6 pb-3 xl:grid-cols-[1fr_360px]">
         <SolarStation3D
           panels={snap?.panels ?? []}
           patrol={patrol}
           onTogglePatrol={() => setPatrol((v) => !v)}
           onResetCamera={onResetCamera}
+          affectedIds={affectedIds}
         />
-        <AgentLane />
+        <AgentWorkflowPanel params={params} onAffectedPanels={setAffectedIds} />
       </section>
 
       <section className="px-6 pb-3">
@@ -149,6 +163,15 @@ export default function Home() {
       <section className="px-6 pb-6">
         <WhatIfSandbox params={params} onChange={onParamsChange} />
       </section>
+
+      <HistoryDrawer
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        onRestore={(p) => {
+          setParams(p);
+          reload(p);
+        }}
+      />
     </main>
   );
 }
