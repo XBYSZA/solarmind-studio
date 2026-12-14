@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --bg-base: #070b14;
+  --bg-card: #0f172a;
+  --border-glow: rgba(56, 189, 248, 0.18);
+  --state-normal: #10b981;
+  --state-dust: #f59e0b;
+  --state-hotspot: #ef4444;
+  --accent-ai: #38bdf8;
+}
+
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-card: var(--bg-card);
+  --color-border-glow: var(--border-glow);
+  --color-state-normal: var(--state-normal);
+  --color-state-dust: var(--state-dust);
+  --color-state-hotspot: var(--state-hotspot);
+  --color-accent-ai: var(--accent-ai);
+}
+
+html,
+body {
+  background: var(--bg-base);
+  color: #e2e8f0;
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.glow-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.04),
+    0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+.glow-card:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+}
