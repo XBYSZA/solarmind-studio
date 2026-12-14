@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Play, Square, FileText, Loader2 } from "lucide-react";
+import { Play, FileText, Loader2, AlertTriangle } from "lucide-react";
 import { postAgentsRun } from "@/lib/api";
 import type {
   AgentId,
@@ -43,6 +43,7 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
   const [reportMd, setReportMd] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const startTs = useRef(0);
   const timerRef = useRef<number | null>(null);
@@ -104,6 +105,7 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
     if (streamRef.current) return;
     streamRef.current = true;
     setRunning(true);
+    setErrorMsg(null);
     setThinking([]);
     setTools([]);
     setReportMd(null);
@@ -121,7 +123,15 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
     try {
       await postAgentsRun(params, "Stage 3B 联调", handleEvent);
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
       console.error("agents run failed", err);
+      setErrorMsg(`推演请求失败：${msg}（请确认后端 uvicorn 已在 :8000 启动）`);
+      setStatusMap({
+        diagnosis: "error",
+        forecast: "idle",
+        dispatch: "idle",
+        report: "idle",
+      });
     } finally {
       if (timerRef.current) window.clearInterval(timerRef.current);
       setElapsedMs(performance.now() - startTs.current);
@@ -177,7 +187,17 @@ export function AgentWorkflowPanel({ params, onAffectedPanels }: Props) {
 
       <AgentTopologyGraph status={statusMap} />
 
-      <div className="flex-1 overflow-auto rounded-md border border-border-glow bg-bg-base/60 px-3 py-2 text-[11px]">
+      {errorMsg && (
+        <div className="flex items-start gap-2 rounded-md border border-red-500/50 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <div className="leading-relaxed">{errorMsg}</div>
+        </div>
+      )}
+
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-auto rounded-md border border-border-glow bg-bg-base/60 px-3 py-2 text-[11px]"
+      >
         {thinking.length === 0 && !running && (
           <div className="py-6 text-center text-slate-600">
             点击上方按钮启动多 Agent 流式推演

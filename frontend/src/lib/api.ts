@@ -46,30 +46,39 @@ export async function postAgentsRun(
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
 
+  const processFrame = (rawFrame: string) => {
+    const lines = rawFrame.split("\n");
+    let dataLine = "";
+    for (const line of lines) {
+      if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+    }
+    if (!dataLine) return;
+    try {
+      const evt = JSON.parse(dataLine) as AgentSseEvent;
+      onEvent(evt);
+    } catch (err) {
+      console.error("[sse] JSON.parse failed", err, dataLine.slice(0, 200));
+    }
+  };
+
   while (true) {
     const { value, done } = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value, { stream: true });
+    // 1) 归一化 CRLF -> LF，兼容 sse-starlette 默认的 \r\n\r\n 帧分隔
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
 
-    // 按 SSE 帧切分（双换行）
+    // 2) 按 \n\n 切分所有已闭合帧
     let idx: number;
     while ((idx = buffer.indexOf("\n\n")) >= 0) {
       const rawFrame = buffer.slice(0, idx);
       buffer = buffer.slice(idx + 2);
-      const lines = rawFrame.split("\n");
-      let dataLine = "";
-      for (const line of lines) {
-        if (line.startsWith("data:")) dataLine += line.slice(5).trimStart();
-      }
-      if (!dataLine) continue;
-      try {
-        const evt = JSON.parse(dataLine) as AgentSseEvent;
-        onEvent(evt);
-      } catch {
-        /* drop malformed */
-      }
+      processFrame(rawFrame);
     }
   }
+
+  // 3) 流结束时 flush 缓冲区残留帧（防止最后一帧 workflow_complete 丢失）
+  const tail = buffer.trim();
+  if (tail) processFrame(tail);
 }
 
 export async function fetchHistory(): Promise<HistorySummary[]> {
