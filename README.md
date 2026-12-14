@@ -51,38 +51,39 @@ flowchart LR
 
 ## 10 分钟极速复现指南
 
-### 1. 环境准备
+> **评委零配置**：脚本自动探测 Python（≥3.10）、自动建 `.venv`、自动复制 `.env`、自动 `npm install`。
+
+### Windows 一键启动
 
 ```powershell
-# 后端 Python 依赖（已在 pvforecast conda 环境中验证）
-cd backend
-E:\anaconda\envs\pvforecast\python.exe -m pip install -r requirements.txt -i https://pypi.org/simple
-
-# 前端 Node 依赖
-cd ..\frontend
-npm install
-```
-
-### 2. 一键启动（Windows）
-
-```powershell
-cd e:\solarmind-studio
+cd <your-clone-dir>
 powershell -ExecutionPolicy Bypass -File .\start_demo.ps1
+# 端口被旧进程占用时：
+powershell -ExecutionPolicy Bypass -File .\start_demo.ps1 -ForceRestart
+# 指定自定义 Python：
+powershell -ExecutionPolicy Bypass -File .\start_demo.ps1 -PythonPath "C:\Python311\python.exe"
 ```
 
-或手工分别启动：
+### macOS / Linux 一键启动
 
-```powershell
-# 终端 1 - 后端
-cd backend
-E:\anaconda\envs\pvforecast\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# 终端 2 - 前端
-cd frontend
-npm run dev
+```bash
+cd <your-clone-dir>
+bash ./start_demo.sh
+# 强制重启占用 8000/3000 的旧进程：
+bash ./start_demo.sh --force-restart
+# 自定义 Python：
+SOLARMIND_PYTHON=/usr/bin/python3 bash ./start_demo.sh
 ```
 
-### 3. 访问
+### 脚本自动完成的事
+
+1. 检测可用 Python（参数 `-PythonPath` / `SOLARMIND_PYTHON` 环境变量 → `backend/.venv` → `py -3` → `python`，要求 ≥3.10）。
+2. 若所选 Python 缺少 FastAPI/Pydantic/SSE/PIL 依赖，自动创建 `backend/.venv` 并安装 `backend/requirements.txt`。
+3. 若根目录无 `.env`，自动从 `.env.example` 复制（默认 `DEMO_MODE=true`）。
+4. 若 `frontend/node_modules` 缺失，自动执行 `npm install`。
+5. 拉起后端 `http://127.0.0.1:8000` 与前端 `http://localhost:3000`。
+
+### 访问
 
 - 前端控制台：<http://localhost:3000>
 - 后端健康检查：<http://127.0.0.1:8000/api/health>
